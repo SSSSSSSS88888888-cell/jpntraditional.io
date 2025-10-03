@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匠の道 - あなた好みの伝統工芸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            transition: all 0.5s ease;
+        }
+
+        /* Theme Variables */
+        body.theme-traditional {
+            --primary: #8b4513;
+            --secondary: #daa520;
+            --accent: #2c1810;
+            --bg: #faf8f5;
+            --card-bg: #ffffff;
+        }
+
+        body.theme-modern {
+            --primary: #2d3748;
+            --secondary: #4299e1;
+            --accent: #667eea;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+        }
+
+        body.theme-elegant {
+            --primary: #4a5568;
+            --secondary: #b794f4;
+            --accent: #805ad5;
+            --bg: #faf5ff;
+            --card-bg: #ffffff;
+        }
+
+        body.theme-minimalist {
+            --primary: #1a202c;
+            --secondary: #718096;
+            --accent: #4a5568;
+            --bg: #ffffff;
+            --card-bg: #f7fafc;
+        }
+
+        body.theme-vibrant {
+            --primary: #e53e3e;
+            --secondary: #ed8936;
+            --accent: #dd6b20;
+            --bg: #fffaf0;
+            --card-bg: #ffffff;
+        }
+
+        .preference-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .preference-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .preference-content h2 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .preference-section {
+            margin-bottom: 2rem;
+        }
+
+        .preference-section h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .preference-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .preference-option {
+            padding: 1.5rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .preference-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .preference-option.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .preference-option .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.5s ease;
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+
+        .settings-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            transition: all 0.5s ease;
+            padding: 6rem 2rem 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: slideDown 0.8s;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            animation: slideUp 0.8s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .products {
+            padding: 5rem 0;
+            background: var(--bg);
+            transition: all 0.5s ease;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            transition: all 0.5s ease;
+        }
+
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .view-btn {
+            padding: 0.5rem 1.5rem;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .product-grid {
+            display: grid;
+            gap: 2rem;
+            margin-top: 3rem;
+            transition: all 0.5s ease;
+        }
+
+        .product-grid.grid-view {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .product-grid.list-view {
+            grid-template-columns: 1fr;
+        }
+
+        .product-grid.compact-view {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            animation: cardFadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes cardFadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-card.highlighted {
+            border: 3px solid var(--secondary);
+            animation: highlightPulse 2s infinite;
+        }
+
+        @keyframes highlightPulse {
+            0%, 100% {
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+            50% {
+                box-shadow: 0 8px 25px var(--secondary);
+            }
+        }
+
+        .list-view .product-card {
+            display: flex;
+            flex-direction: row;
+        }
+
+        .list-view .product-image {
+            width: 300px;
+            height: 200px;
+        }
+
+        .list-view .product-info {
+            flex: 1;
+        }
+
+        .product-image {
+            height: 200px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            transition: all 0.5s ease;
+        }
+
+        .compact-view .product-image {
+            height: 150px;
+            font-size: 1.5rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .compact-view .product-info {
+            padding: 1rem;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+            transition: all 0.5s ease;
+        }
+
+        .compact-view .product-title {
+            font-size: 1rem;
+        }
+
+        .product-artisan {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+            transition: all 0.5s ease;
+        }
+
+        .compact-view .product-price {
+            font-size: 1.1rem;
+        }
+
+        .live-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .recommendation-banner {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            text-align: center;
+            animation: slideIn 0.8s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .footer {
+            background: var(--accent);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            transition: all 0.5s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .product-grid.grid-view,
+            .product-grid.compact-view {
+                grid-template-columns: 1fr;
+            }
+
+            .list-view .product-card {
+                flex-direction: column;
+            }
+
+            .list-view .product-image {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="theme-traditional">
+    <!-- Preference Modal -->
+    <div id="preferenceModal" class="preference-modal">
+        <div class="preference-content">
+            <h2>あなた好みの体験をカスタマイズ</h2>
+            
+            <div class="preference-section">
+                <h3>テーマカラー</h3>
+                <div class="preference-options">
+                    <div class="preference-option selected" data-theme="traditional">
+                        <div class="icon">🏯</div>
+                        <div>伝統的</div>
+                    </div>
+                    <div class="preference-option" data-theme="modern">
+                        <div class="icon">🌆</div>
+                        <div>モダン</div>
+                    </div>
+                    <div class="preference-option" data-theme="elegant">
+                        <div class="icon">✨</div>
+                        <div>エレガント</div>
+                    </div>
+                    <div class="preference-option" data-theme="minimalist">
+                        <div class="icon">⚪</div>
+                        <div>ミニマル</div>
+                    </div>
+                    <div class="preference-option" data-theme="vibrant">
+                        <div class="icon">🎨</div>
+                        <div>ビビッド</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preference-section">
+                <h3>表示スタイル</h3>
+                <div class="preference-options">
+                    <div class="preference-option" data-layout="spacious">
+                        <div class="icon">📐</div>
+                        <div>ゆったり</div>
+                    </div>
+                    <div class="preference-option" data-layout="balanced">
+                        <div class="icon">⚖️</div>
+                        <div>バランス</div>
+                    </div>
+                    <div class="preference-option" data-layout="dense">
+                        <div class="icon">🔲</div>
+                        <div>コンパクト</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preference-section">
+                <h3>情報の詳細度</h3>
+                <div class="preference-options">
+                    <div class="preference-option" data-detail="minimal">
+                        <div class="icon">◽</div>
+                        <div>シンプル</div>
+                    </div>
+                    <div class="preference-option" data-detail="standard">
+                        <div class="icon">◾</div>
+                        <div>標準</div>
+                    </div>
+                    <div class="preference-option" data-detail="detailed">
+                        <div class="icon">◼️</div>
+                        <div>詳細</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preference-section">
+                <h3>興味のある工芸品</h3>
+                <div class="preference-options">
+                    <div class="preference-option" data-craft="pottery">
+                        <div class="icon">🏺</div>
+                        <div>陶器</div>
+                    </div>
+                    <div class="preference-option" data-craft="glass">
+                        <div class="icon">🗾</div>
+                        <div>ガラス</div>
+                    </div>
+                    <div class="preference-option" data-craft="bamboo">
+                        <div class="icon">🎋</div>
+                        <div>竹細工</div>
+                    </div>
+                    <div class="preference-option" data-craft="textile">
+                        <div class="icon">👘</div>
+                        <div>織物</div>
+                    </div>
+                    <div class="preference-option" data-craft="lacquer">
+                        <div class="icon">🍱</div>
+                        <div>漆器</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preference-section">
+                <h3>価格帯</h3>
+                <div class="preference-options">
+                    <div class="preference-option" data-price="budget">
+                        <div class="icon">💰</div>
+                        <div>〜3万円</div>
+                    </div>
+                    <div class="preference-option" data-price="mid">
+                        <div class="icon">💴</div>
+                        <div>3〜10万円</div>
+                    </div>
+                    <div class="preference-option" data-price="premium">
+                        <div class="icon">💎</div>
+                        <div>10万円〜</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="savePreferences()" style="width: 100%; margin-top: 2rem;">設定を保存して始める</button>
+        </div>
+    </div>
+
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">匠の道</div>
+            <ul class="nav-links">
+                <li><a href="#home">ホーム</a></li>
+                <li><a href="#products">商品</a></li>
+                <li><a href="#artisans">職人</a></li>
+            </ul>
+            <button class="settings-btn" onclick="openPreferences()">⚙️ 設定</button>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1 id="heroTitle">あなたのための伝統工芸</h1>
+            <p id="heroSubtitle">選んだ好みに合わせて、体験が変わります</p>
+            <a href="#products" class="btn">作品を探す</a>
+        </div>
+    </section>
+
+    <section class="products" id="products">
+        <div class="container">
+            <div id="recommendationBanner" class="recommendation-banner" style="display: none;">
+                <h3>🎯 あなたへのおすすめ</h3>
+                <p id="recommendationText"></p>
+            </div>
+
+            <h2 class="section-title">作品コレクション</h2>
+            
+            <div class="view-toggle">
+                <button class="view-btn active" onclick="changeView('grid')">グリッド</button>
+                <button class="view-btn" onclick="changeView('list')">リスト</button>
+                <button class="view-btn" onclick="changeView('compact')">コンパクト</button>
+            </div>
+            
+            <div class="product-grid grid-view" id="productGrid">
+                <div class="product-card" data-craft="pottery" data-price="mid">
+                    <div class="product-image">
+                        <span class="live-badge">制作中</span>
+                        🏺
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">備前焼 茶碗</div>
+                        <div class="product-artisan">職人: 田中 一郎</div>
+                        <div class="product-price">¥45,000</div>
+                    </div>
+                </div>
+                
+                <div class="product-card" data-craft="glass" data-price="budget">
+                    <div class="product-image">🗾</div>
+                    <div class="product-info">
+                        <div class="product-title">江戸切子 グラス</div>
+                        <div class="product-artisan">職人: 佐藤 美和</div>
+                        <div class="product-price">¥28,000</div>
+                    </div>
+                </div>
+                
+                <div class="product-card" data-craft="bamboo" data-price="mid">
+                    <div class="product-image">
+                        <span class="live-badge">ライブ配信中</span>
+                        🎋
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">竹細工 花籠</div>
+                        <div class="product-artisan">職人: 高橋 健太</div>
+                        <div class="product-price">¥35,000</div>
+                    </div>
+                </div>
+                
+                <div class="product-card" data-craft="textile" data-price="premium">
+                    <div class="product-image">👘</div>
+                    <div class="product-info">
+                        <div class="product-title">西陣織 帯</div>
+                        <div class="product-artisan">職人: 山田 花子</div>
+                        <div class="product-price">¥180,000</div>
+                    </div>
+                </div>
+
+                <div class="product-card" data-craft="lacquer" data-price="premium">
+                    <div class="product-image">🍱</div>
+                    <div class="product-info">
+                        <div class="product-title">輪島塗 重箱</div>
+                        <div class="product-artisan">職人: 鈴木 正夫</div>
+                        <div class="product-price">¥120,000</div>
+                    </div>
+                </div>
+
+                <div class="product-card" data-craft="pottery" data-price="budget">
+                    <div class="product-image">🍶</div>
+                    <div class="product-info">
+                        <div class="product-title">美濃焼 徳利セット</div>
+                        <div class="product-artisan">職人: 伊藤 春子</div>
+                        <div class="product-price">¥18,000</div>
+                    </div>
+                </div>
+
+                <div class="product-card" data-craft="bamboo" data-price="budget">
+                    <div class="product-image">🧺</div>
+                    <div class="product-info">
+                        <div class="product-title">竹かご バスケット</div>
+                        <div class="product-artisan">職人: 渡辺 誠</div>
+                        <div class="product-price">¥22,000</div>
+                    </div>
+                </div>
+
+                <div class="product-card" data-craft="glass" data-price="mid">
+                    <div class="product-image">🥃</div>
+                    <div class="product-info">
+                        <div class="product-title">薩摩切子 ロックグラス</div>
+                        <div class="product-artisan">職人: 中村 麗子</div>
+                        <div class="product-price">¥52,000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 匠の道 - あなた好みの伝統工芸</p>
+        </div>
+    </footer>
+
+    <script>
+        let preferences = {
+            theme: 'traditional',
+            crafts: [],
+            price: null,
+            layout: 'balanced',
+            detail: 'standard'
+        };
+
+        // Initialize
+        window.onload = function() {
+            const savedPrefs = JSON.parse(sessionStorage.getItem('userPreferences') || 'null');
+            if (savedPrefs) {
+                preferences = savedPrefs;
+                applyPreferences();
+                document.getElementById('preferenceModal').style.display = 'none';
+            }
+        };
+
+        // Theme selection
+        document.querySelectorAll('[data-theme]').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('[data-theme]').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                preferences.theme = this.dataset.theme;
+            });
+        });
+
+        // Craft selection (multiple)
+        document.querySelectorAll('[data-craft]').forEach(option => {
+            option.addEventListener('click', function() {
+                this.classList.toggle('selected');
+                const craft = this.dataset.craft;
+                if (preferences.crafts.includes(craft)) {
+                    preferences.crafts = preferences.crafts.filter(c => c !== craft);
+                } else {
+                    preferences.crafts.push(craft);
+                }
+            });
+        });
+
+        // Price selection
+        document.querySelectorAll('[data-price]').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('[data-price]').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                preferences.price = this.dataset.price;
+            });
+        });
+
+        // Layout selection
+        document.querySelectorAll('[data-layout]').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('[data-layout]').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                preferences.layout = this.dataset.layout;
+            });
+        });
+
+        // Detail level selection
+        document.querySelectorAll('[data-detail]').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('[data-detail]').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                preferences.detail = this.dataset.detail;
+            });
+        });
+
+        function savePreferences() {
+            sessionStorage.setItem('userPreferences', JSON.stringify(preferences));
+            applyPreferences();
+            document.getElementById('preferenceModal').style.display = 'none';
+        }
+
+        function applyPreferences() {
+            // Apply theme
+            document.body.className = `theme-${preferences.theme}`;
+
+            // Update hero text based on preferences
+            updateHeroText();
+
+            // Show recommendation banner
+            showRecommendations();
+
+            // Filter and reorder products
+            filterProducts();
+        }
+
+        function updateHeroText() {
+            const themes = {
+                traditional: { title: '伝統の美に触れる', subtitle: '日本の伝統工芸の深い魅力をお届けします' },
+                modern: { title: 'モダンに楽しむ伝統', subtitle: '現代の暮らしに溶け込む工芸品' },
+                elegant: { title: '上質な暮らしを彩る', subtitle: 'エレガントな工芸品で特別な日常を' },
+                minimalist: { title: 'シンプルに、美しく', subtitle: '洗練されたミニマルな工芸の世界' },
+                vibrant: { title: '色彩豊かな伝統美', subtitle: '鮮やかな工芸品で空間を華やかに' }
+            };
+
+            const text = themes[preferences.theme];
+            document.getElementById('heroTitle').textContent = text.title;
+            document.getElementById('heroSubtitle').textContent = text.subtitle;
+        }
+
+        function showRecommendations() {
+            if (preferences.crafts.length > 0) {
+                const craftNames = {
+                    pottery: '陶器',
+                    glass: 'ガラス',
+                    bamboo: '竹細工',
+                    textile: '織物',
+                    lacquer: '漆器'
+                };
+                
+                const selectedCrafts = preferences.crafts.map(c => craftNames[c]).join('、');
+                const banner = document.getElementById('recommendationBanner');
+                const text = document.getElementById('recommendationText');
+                
+                text.textContent = `${selectedCrafts}に興味をお持ちのあなたへ、特別にセレクトした作品を表示しています`;
+                banner.style.display = 'block';
+            }
+        }
+
+        function filterProducts() {
+            const products = Array.from(document.querySelectorAll('.product-card'));
+            const grid = document.getElementById('productGrid');
+            
+            // Calculate relevance scores
+            products.forEach((product, index) => {
+                let score = 0;
+                let show = true;
+                
+                // Score by craft preference
+                if (preferences.crafts.length > 0) {
+                    const productCraft = product.dataset.craft;
+                    if (preferences.crafts.includes(productCraft)) {
+                        score += 10;
+                        product.classList.add('highlighted');
+                    } else {
+                        show = false;
+                    }
+                } else {
+                    score += 5; // Default score if no preference
+                    product.classList.remove('highlighted');
+                }
+                
+                // Score by price preference
+                if (preferences.price) {
+                    const productPrice = product.dataset.price;
+                    if (productPrice === preferences.price) {
+                        score += 5;
+                    } else {
+                        show = false;
+                    }
+                }
+                
+                product.dataset.score = score;
+                product.style.display = show ? 'block' : 'none';
+                
+                // Add staggered animation delay
+                if (show) {
+                    product.style.animationDelay = `${index * 0.1}s`;
+                }
+            });
+            
+            // Sort products by score
+            const sortedProducts = products
+                .filter(p => p.style.display !== 'none')
+                .sort((a, b) => parseInt(b.dataset.score) - parseInt(a.dataset.score));
+            
+            // Reorder in DOM
+            sortedProducts.forEach(product => {
+                grid.appendChild(product);
+            });
+            
+            // Show message if no products match
+            let existingMessage = document.getElementById('noProductsMessage');
+            if (sortedProducts.length === 0) {
+                if (!existingMessage) {
+                    existingMessage = document.createElement('div');
+                    existingMessage.id = 'noProductsMessage';
+                    existingMessage.style.cssText = 'text-align: center; padding: 3rem; font-size: 1.2rem; color: #666;';
+                    existingMessage.innerHTML = '<p>この条件に合う商品は現在ございません。</p><p style="margin-top: 1rem;">設定を変更して、他の素敵な作品をご覧ください。</p>';
+                    grid.parentElement.insertBefore(existingMessage, grid);
+                }
+            } else if (existingMessage) {
+                existingMessage.remove();
+            }
+        }
+
+        function openPreferences() {
+            document.getElementById('preferenceModal').style.display = 'flex';
+            
+            // Load current preferences
+            document.querySelectorAll('[data-theme]').forEach(o => o.classList.remove('selected'));
+            document.querySelector(`[data-theme="${preferences.theme}"]`).classList.add('selected');
+            
+            document.querySelectorAll('[data-craft]').forEach(o => {
+                if (preferences.crafts.includes(o.dataset.craft)) {
+                    o.classList.add('selected');
+                } else {
+                    o.classList.remove('selected');
+                }
+            });
+            
+            if (preferences.price) {
+                document.querySelectorAll('[data-price]').forEach(o => o.classList.remove('selected'));
+                document.querySelector(`[data-price="${preferences.price}"]`)?.classList.add('selected');
+            }
+        }
+
+        function changeView(viewType) {
+            const grid = document.getElementById('productGrid');
+            const buttons = document.querySelectorAll('.view-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            grid.className = `product-grid ${viewType}-view`;
+        }
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
